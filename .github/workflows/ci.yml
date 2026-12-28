@@ -6,7 +6,8 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # setup-python does not offer Python 3.9 on Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python: ['3.9', '3.12', '3.14']

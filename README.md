@@ -364,9 +364,9 @@ python -m twine check dist/*
 ```
 
 [Versioned validation](docs/validation.md) records unit, integration, clean-wheel
-and security checks. Hosted CI is currently blocked by GitHub integration
-permissions; [the reference workflow](docs/ci.yml) is ready, and no passing hosted
-CI badge is claimed.
+and security checks. [GitHub Actions](https://github.com/ubeydgencer/flightops-quality/actions/workflows/ci.yml)
+runs the tests, Ruff, package build and Twine checks on Python 3.9, 3.12 and
+3.14 for pushes and pull requests.
 
 [Design and roadmap](docs/design.md) · [Quality-gate policy](docs/quality-gates.md) · [Rule catalog](docs/rules.md) ·
 [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) ·
