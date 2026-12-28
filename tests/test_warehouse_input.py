@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -75,7 +76,7 @@ class WarehouseInputTests(unittest.TestCase):
                           max_audit_bytes=len(payload), max_records=4)
         self.assertEqual(result["raw_records"], 4)
         self.assertEqual(result["quality_gate_status"], "passed")
-        with sqlite3.connect(self.database) as connection:
+        with closing(sqlite3.connect(self.database)) as connection:
             stored = connection.execute(
                 "SELECT package_version, counts_json, summary_json, quality_gate_json FROM audit_metadata"
             ).fetchone()

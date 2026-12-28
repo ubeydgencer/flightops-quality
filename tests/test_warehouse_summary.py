@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
 
@@ -132,7 +133,7 @@ class WarehouseSummaryTests(unittest.TestCase):
         self.assertEqual((result["raw_records"], result["quality_gate_status"]), (4, "passed"))
         self.assertEqual(result["routes"][0]["arrival_coverage_population"], 2)
         self.assertEqual(result["routes"][0]["arrival_delay_coverage_percent"], 50)
-        with sqlite3.connect(self.database) as connection:
+        with closing(sqlite3.connect(self.database)) as connection:
             stored_summary = json.loads(connection.execute("SELECT summary_json FROM audit_metadata").fetchone()[0])
             stored_findings = connection.execute("SELECT disposition, issues_json FROM raw_records ORDER BY audit_record_id").fetchall()
         self.assertEqual(stored_summary, document["summary"])
@@ -178,7 +179,7 @@ class WarehouseSummaryTests(unittest.TestCase):
                 payload = self.write(document)
                 result = ETL.load(self.audit_path, self.database)
                 self.assertEqual(result["quality_gate_status"], "legacy")
-                with sqlite3.connect(self.database) as connection:
+                with closing(sqlite3.connect(self.database)) as connection:
                     stored = json.loads(connection.execute("SELECT summary_json FROM audit_metadata").fetchone()[0])
                 self.assertEqual(stored, document["summary"])
                 self.assertEqual(self.audit_path.read_bytes(), payload)
@@ -219,7 +220,7 @@ class WarehouseSummaryTests(unittest.TestCase):
         result = ETL.load(self.audit_path, self.database, allow_failed_quality_gate=True)
         self.assertEqual(result["quality_gate_status"], "failed")
         self.assertIs(result["quality_gate_override"], True)
-        with sqlite3.connect(self.database) as connection:
+        with closing(sqlite3.connect(self.database)) as connection:
             summary_json, overridden = connection.execute("SELECT summary_json, quality_gate_override FROM audit_metadata").fetchone()
         self.assertEqual(json.loads(summary_json), failed["summary"])
         self.assertEqual(overridden, 1)

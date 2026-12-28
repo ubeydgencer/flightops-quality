@@ -139,7 +139,7 @@ class AtomicWarehouseTests(unittest.TestCase):
         result = ETL.load(self.audit_path, self.database)
         self.assertEqual(result["raw_records"], 2)
         self.assertEqual(result["quality_gate_status"], "not_configured")
-        with sqlite3.connect(self.database) as con:
+        with contextlib.closing(sqlite3.connect(self.database)) as con:
             self.assertEqual(con.execute("SELECT audit_record_id, row_number FROM raw_records ORDER BY audit_record_id").fetchall(),
                              [(1, 1), (2, 1)])
             lineage = con.execute("""SELECT f.record_id, r.row_number, f.service_date,
@@ -219,7 +219,7 @@ class AtomicWarehouseTests(unittest.TestCase):
         result = ETL.load(self.audit_path, self.database, allow_failed_quality_gate=True)
         self.assertEqual(result["quality_gate_status"], "failed")
         self.assertIs(result["quality_gate_override"], True)
-        with sqlite3.connect(self.database) as con:
+        with contextlib.closing(sqlite3.connect(self.database)) as con:
             metadata = con.execute("SELECT quality_gate_status, quality_gate_override, quality_gate_json FROM audit_metadata").fetchone()
         self.assertEqual(metadata[:2], ("failed", 1))
         self.assertEqual(json.loads(metadata[2]), document["quality_gate"])
