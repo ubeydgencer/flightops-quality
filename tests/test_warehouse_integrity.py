@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from flightops_quality.adapters.canonical import normalize_record
@@ -144,7 +145,7 @@ class WarehouseIntegrityTests(unittest.TestCase):
         self.assertEqual((result["raw_records"], result["quality_gate_status"]), (4, "passed"))
         expected = [(category, record) for category in ("accepted", "quarantined", "duplicates")
                     for record in document[category]]
-        with sqlite3.connect(self.database) as connection:
+        with closing(sqlite3.connect(self.database)) as connection:
             stored = connection.execute(
                 "SELECT disposition, row_number, raw_sha256, raw_json FROM raw_records ORDER BY audit_record_id"
             ).fetchall()
